@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园论文 · 校园文献检索</title>
+<style>
+:root{font:16px/1.6 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#182f36;background:#f5f5ef}
+*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid #c7cfc6}header>div,main,footer{max-width:960px;margin:auto;padding:0 28px}
+header>div{display:flex;align-items:center;justify-content:space-between;min-height:70px}header strong{font-size:19px;letter-spacing:.05em}.network{color:#315f48;font-size:14px}
+main{padding-top:44px;padding-bottom:35px}nav{display:flex;gap:24px;border-bottom:1px solid #bdc9bd;margin-bottom:30px}nav a{color:#52625d;padding:0 0 10px}nav a[aria-current]{border-bottom:3px solid #246549;color:#174c35;font-weight:650}
+a{color:#195f47;text-decoration:none}a:hover{text-decoration:underline}h1,h2,p{margin:0 0 12px}h1{font:600 clamp(28px,4vw,42px)/1.28 "Songti SC",serif;margin-bottom:22px}h2{font-size:18px;margin:28px 0 10px}
+.search{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;border:1px solid #9caea0;border-radius:5px;padding:9px 13px}input{flex:1;min-width:200px;background:white}select{background:#fff}button{cursor:pointer;background:#205b43;color:white;border-color:#205b43}button:disabled{opacity:.65;cursor:wait}
+article{padding:16px 0;border-bottom:1px solid #d3d9d0}article h3{font-size:17px;margin:0 0 4px}small,.note,footer{color:#56675d;font-size:14px}footer{padding-bottom:25px;overflow-wrap:anywhere}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}.small{font-size:14px;padding:4px 11px;background:white;color:#23523d}
+output{font-size:14px;color:#24583d;overflow-wrap:anywhere}.error{color:#932f1d}.catalogue{list-style:none;padding:0;columns:2;column-gap:26px}.catalogue li{break-inside:avoid;padding:7px 0;border-bottom:1px solid #d3d9d0}
+.pages{display:flex;gap:25px;margin-top:20px}@media(max-width:600px){.catalogue{columns:1}main{padding-top:24px}header>div,main,footer{padding-left:18px;padding-right:18px}.network{font-size:12px}}
+textarea{display:block;width:100%;font:inherit;border:1px solid #9caea0;border-radius:5px;padding:10px}#list{font-size:14px;min-width:0;max-width:100%}#counts{color:#315f48}
+</style>
+<header><div><strong>校园论文</strong><span class="network">● 论文 DIRECT · {{INTERFACE}}</span></div></header>
+<main><nav aria-label="工具">{{NAV}}</nav>{{BODY}}</main><footer>下载位置　{{DIRECTORY}}</footer>
+<script>
+document.addEventListener('submit',async e=>{
+ const form=e.target;
+ if(!form.matches('.download'))return;
+ e.preventDefault();
+ const btn=form.querySelector('button'),status=form.querySelector('output');
+ btn.disabled=true;status.className='';status.textContent='正在从原站获取全文…';
+ try{
+  const fields=new URLSearchParams(new FormData(form));
+  const file=form.querySelector('input[type="file"]')?.files[0];
+  if(file) fields.set('entries',await file.text());
+  const reply=await fetch(form.action,{method:'POST',body:fields});
+  const data=await reply.json();status.textContent=data.message;status.className=reply.ok?'':'error';
+  if(reply.ok&&data.queue&&!document.getElementById('queueStatus'))location.href='batch';
+  if(!reply.ok&&data.publisher){
+   const link=document.createElement('a');
+   link.href=data.publisher;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent='在出版社使用机构登录并下载';status.append('　',link);
+  }
+ }catch{status.textContent='本地工具连接中断，请检查启动窗口。';status.className='error'}
+ finally{btn.disabled=false}
+});
+const statusBox=document.getElementById('queueStatus');
+if(statusBox){
+ const manual=document.getElementById('manual'), counts=document.getElementById('counts');
+ let ticket=0;
+ async function refresh(){
+  try{
+   const s=await (await fetch('status')).json();
+   counts.textContent=s.total?('第 '+s.number+' / '+s.total+' 篇　'+s.item+'　｜　新下载 '+s.saved+' · 已有 '+s.reused+' · 未取得 '+s.missed):'';
+   statusBox.textContent=s.message; manual.hidden=!s.manual; ticket=s.ticket;
+  }catch{statusBox.textContent='本地工具连接中断';manual.hidden=true}
+ }
+ manual.addEventListener('click',async e=>{
+  if(!e.target.dataset.action)return;
+  manual.hidden=true;
+  try{await fetch('control',{method:'POST',body:new URLSearchParams({action:e.target.dataset.action,ticket})})}
+  finally{await refresh()}
+ });
+ refresh();setInterval(refresh,1500);
+}
+</script></html>

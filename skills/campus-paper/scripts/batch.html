@@ -1,0 +1,10 @@
+<h1>下载校园订阅全文</h1>
+<form class="download" action="enqueue" method="post">
+<label for="entries">DOI 或 DOI 链接，每行一篇</label>
+<textarea id="entries" name="entries" rows="5" placeholder="10.1016/j.cageo.2005.12.009"></textarea>
+<div class="actions"><label>或导入清单 <input id="list" type="file" accept=".txt,.csv,.tsv"></label><button>开始下载</button><output aria-live="polite"></output></div>
+</form>
+<p class="note">支持 UTF-8 TXT 和含 DOI 列的 CSV、TSV。每次处理一篇，两篇开始时间至少间隔 65 秒。重复提交通常会跳过已核验的文件。</p>
+<h2>队列进度</h2><p id="counts"></p><p id="queueStatus" role="status">正在读取队列…</p>
+<div id="manual" hidden><p>在出版社窗口选择自己的机构（兰大选择 Lanzhou University），按原站提示扫码、验证或下载本文 PDF。完成后在这里继续。</p>
+<button type="button" data-action="retry">已操作，继续</button> <button type="button" data-action="skip">跳过本篇</button></div>

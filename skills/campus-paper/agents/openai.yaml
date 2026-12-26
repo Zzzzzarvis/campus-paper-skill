@@ -1,0 +1,4 @@
+interface:
+  display_name: "Campus Paper · 校园论文下载"
+  short_description: "配置 Clash 分流，使用校园网和可见 Chrome 下载、核验并去重论文"
+  default_prompt: "请用 $campus-paper 先检查并配置校园网分流，再用当前 Chrome 下载清单中的论文并核验 PDF。"
